@@ -1,0 +1,61 @@
+:root {
+  --ink:#1d2936; --quiet:#475865; --sea:#105852; --stamp:#a03827;
+  --rule:#aab8b7; --paper:#f7f6f1; --mono:ui-monospace,Consolas,monospace;
+  background:var(--paper); color:var(--ink); font:100%/1.55 system-ui,sans-serif;
+}
+* {box-sizing:border-box}
+body {width:min(92%,72rem); margin:0 auto; padding:1.5rem 0; overflow-wrap:anywhere}
+.mast,.title,.actions {display:flex; align-items:center; gap:.65rem; flex-wrap:wrap}
+.mast {justify-content:space-between; border-bottom:1px solid var(--ink); padding-bottom:.8rem}
+.small,h2 span {font:600 .79rem/1.4 var(--mono); letter-spacing:.11em; text-transform:uppercase}
+.title {padding:clamp(1.4rem,4vw,3.4rem) 0; gap:clamp(1rem,2vw,2rem); flex-wrap:nowrap}
+.title svg {color:var(--stamp); flex:none; width:clamp(3.7rem,8vw,5.5rem); height:auto}
+.title p {margin:.6rem 0 0; max-width:44rem}
+h1,h2 {font:normal clamp(2.4rem,6vw,4.8rem)/1 Georgia,serif; margin:0; letter-spacing:-.045em}
+h2 {font-size:2rem; letter-spacing:-.02em; padding-top:1rem; border-top:3px double var(--ink); margin-bottom:1.3rem}
+h2 span {color:var(--stamp); vertical-align:middle; margin-right:.5rem}
+h3 {font-size:1rem; margin:1.6rem 0 .55rem}
+p {margin:.6rem 0}
+main {display:grid; grid-template-columns:1fr 1fr; gap:clamp(2rem,5vw,4rem)}
+section {min-width:0}
+label,summary {font-weight:600}
+textarea {display:block; width:100%; resize:vertical; min-height:10rem; margin:.6rem 0 1rem; padding:1rem; border:1px solid var(--quiet); border-radius:.3rem; font:1rem/1.5 var(--mono); color:inherit; background:#fff; white-space:pre-wrap; overflow-wrap:anywhere}
+textarea::placeholder {color:#626c74}
+.drag textarea {outline:4px dashed var(--sea); background:#e6f2ee}
+button,summary {cursor:pointer; min-height:2.75rem}
+button {font:600 .95rem/1.4 system-ui,sans-serif; color:var(--sea); border:1px solid var(--sea); border-radius:.3rem; padding:.56rem .94rem; background:transparent}
+button:hover {background:#dfebe7}
+#check {background:var(--sea); color:white}
+#check:hover {background:var(--ink)}
+#clear,#example {border-color:transparent; text-decoration:underline; text-underline-offset:.22em}
+#example {padding-left:0; text-align:left}
+#status {margin-top:0}
+#privacy,details p,footer,.detail {font-size:.91rem; color:var(--quiet)}
+#privacy {margin-top:1rem}
+:focus-visible {outline:3px solid var(--stamp); outline-offset:3px}
+details {border-top:1px solid var(--rule); margin-top:1.3rem}
+summary {padding:.8rem 0; color:var(--sea)}
+dl {margin:0 0 1rem}
+dt,code {font:600 .94rem/1.6 var(--mono); color:var(--sea)}
+dd {margin:0 0 .55rem}
+.default {background:#e4eee8; border-left:4px solid var(--sea); padding:.85rem 1rem}
+.default p {margin:.1rem 0}
+ul {list-style:none; margin:0; padding:0}
+li {padding:.75rem 0; border-top:1px solid var(--rule); unicode-bidi:plaintext}
+li p {margin:.1rem 0}
+.problem,.failure {color:var(--stamp); font-weight:600}
+.where {font:.89rem/1.6 var(--mono)}
+footer {border-top:1px solid var(--ink); padding-top:.7rem; margin-top:3rem}
+footer p {margin:.15rem 0}
+@media (max-width:50rem) {
+  main {grid-template-columns:1fr}
+  textarea {height:12rem}
+  .title {align-items:flex-start}
+  .title svg {width:2.8rem}
+}
+@media (max-width:25rem) {
+  .title {display:block}
+  .title svg {float:right; width:2.2rem}
+  .actions {gap:.2rem}
+  button {padding-inline:.7rem}
+}

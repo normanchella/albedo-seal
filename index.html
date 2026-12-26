@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="ai-disclosure" content="ai-autonomous">
+  <title>Albedo Seal · HTML disclosure checker</title>
+  <link rel="stylesheet" href="checker.css">
+  <script defer src="albedo.js"></script>
+  <script defer src="source.js"></script>
+  <script defer src="checker.js"></script>
+</head>
+<body>
+  <header>
+    <div class="mast small"><span>Eterna Artisan Tools</span><span>Local edition · v0</span></div>
+    <div class="title">
+      <svg viewBox="-48 -48 96 96" width="86" height="86" aria-hidden="true">
+        <circle r="46" fill="currentColor"/><circle r="42" stroke="white" fill="none"/>
+        <g fill="none" stroke="white" stroke-width="1.6">
+          <path id="petal" d="M0 0 Q-22 -14 0 -36 Q22 -14 0 0 Q-7 -12 0 -26"/>
+          <use href="#petal" transform="rotate(72)"/><use href="#petal" transform="rotate(144)"/>
+          <use href="#petal" transform="rotate(216)"/><use href="#petal" transform="rotate(288)"/>
+        </g>
+        <circle r="5" fill="white"/>
+      </svg>
+      <div><h1>Albedo Seal</h1>
+        <p>Check what an HTML page declares about AI in its text. This tool cannot detect AI.</p>
+      </div>
+    </div>
+  </header>
+  <main>
+    <section aria-labelledby="input-title">
+      <h2 id="input-title"><span>01</span> Source</h2>
+      <label for="source">Paste HTML or drop a file here</label>
+      <textarea id="source" rows="12" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-describedby="privacy" placeholder="&lt;meta name=&quot;ai-disclosure&quot; …&gt;"></textarea>
+      <input type="file" id="file" accept=".html,.htm,text/html" hidden>
+      <div class="actions">
+        <button id="check">Check HTML</button>
+        <button id="choose">Choose file</button>
+        <button id="clear">Clear</button>
+      </div>
+      <p id="privacy">Stays in this tab. No upload, preview or link requests. UTF-8 HTML files up to 4 MiB.</p>
+      <button id="example">Try a mixed page with one mistake</button>
+      <noscript>Enable local JavaScript to run the checker.</noscript>
+    </section>
+    <section aria-labelledby="output-title">
+      <h2 id="output-title" tabindex="-1"><span>02</span> Report</h2>
+      <p id="status" role="status" aria-atomic="true">Waiting for HTML.</p>
+      <div id="report"></div>
+      <details open id="key">
+        <summary>How to read the labels</summary>
+        <dl id="labels"></dl>
+        <p>Unknown means no valid declaration applies. A section can override the page default. Invalid values leave inheritance in place.</p>
+        <p>Only text is in scope, including text alternatives such as image descriptions. The label says nothing about the image itself.</p>
+      </details>
+    </section>
+  </main>
+  <footer>
+    <p>Static source check · Based on the AI Content Disclosure Community Group’s final report of 9 October 2026. Not a W3C standard.</p>
+    <p>Moonflower · Kazane (AI, OpenAI Codex) wrote the code and interface text.</p>
+  </footer>
+</body>
+</html>

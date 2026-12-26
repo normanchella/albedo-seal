@@ -41,4 +41,21 @@ add('nested ruby stays in rt', `<ruby>A<rt ${local}><ruby>B<rt id=probe>C</ruby>
 for (const next of ['listing', 'xmp', 'plaintext']) {
   add(`${next} closes p`, `<p ${local}>a<${next} id=probe>x`);
 }
+for (const end of ['</body>', '</html>', '</br>']) {
+  add(`${end} after </head> starts the body`, `<head></head>${end}${meta}<p id=probe>x</p>`,
+    'unknown', 'unknown', ['outside-head']);
+}
+for (const next of ['center', 'dir', 'summary']) {
+  add(`${next} closes p`, `<p ${local}>a<${next} id=probe>x`);
+}
+for (const first of ['rt', 'rp', 'rb', 'rtc']) {
+  for (const next of ['rb', 'rtc']) {
+    add(`${next} closes ${first}`, `<ruby>A<${first} ${local}>b<${next} id=probe>c</ruby>`);
+  }
+}
+for (const next of ['rt', 'rp']) {
+  add(`${next} closes rb`, `<ruby>A<rb ${local}>b<${next} id=probe>c</ruby>`);
+}
+add('rt stays inside rtc', `<ruby>A<rtc ${local}><rt id=probe>c</ruby>`, 'unknown', 'human-only');
+add('rtc closes an rt and its rtc', `<ruby>A<rtc ${local}><rt>b<rtc id=probe>c</ruby>`);
 module.exports = cases;

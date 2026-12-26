@@ -95,11 +95,11 @@
     }
   }
 
-  const blocks = words('address article aside blockquote details dialog div dl dt dd fieldset figcaption figure footer form h1 h2 h3 h4 h5 h6 header hgroup hr li listing main menu nav ol p plaintext pre search section table ul xmp');
+  const blocks = words('address article aside blockquote center details dialog dir div dl dt dd fieldset figcaption figure footer form h1 h2 h3 h4 h5 h6 header hgroup hr li listing main menu nav ol p plaintext pre search section summary table ul xmp');
   const tableParts = words('caption col colgroup thead tbody tfoot tr td th');
   const optional = new Map([
     ['li', [/^li$/, /^(ol|ul|menu)$/]], ['dt dd', [/^(dt|dd)$/, /^dl$/]],
-    ['rt rp', [/^(rt|rp)$/, /^ruby$/]],
+    ['rt rp', [/^(rt|rp|rb)$/, /^ruby$/]], ['rb rtc', [/^(rt|rp|rb)$/, /^ruby$/]],
     ['td th', [/^(td|th)$/, /^(tr|table)$/]], ['tr', [/^tr$/, /^table$/]],
     ['thead tbody tfoot', [/^(thead|tbody|tfoot)$/, /^table$/]],
     ['option', [/^option$/, /^(select|datalist)$/]], ['optgroup', [/^optgroup$/, /^select$/]]
@@ -133,7 +133,11 @@
         // Until body content starts, browsers insert late metadata back
         // into the head. Keep its parent link for those elements too.
         if (!detached && tag === 'head' && mode === 'head') mode = 'after-head';
-        else close(name => name === tag);
+        else {
+          // These three end tags start the body if it has not started yet.
+          if (!detached && mode !== 'body' && /^(body|html|br)$/.test(tag)) startBody();
+          close(name => name === tag);
+        }
         continue;
       }
       if (!detached && mode !== 'body' && tag !== 'html' && tag !== 'head' &&
@@ -143,6 +147,8 @@
       if (tableParts.has(tag)) {
         close(name => name === 'caption' || (name === 'colgroup' && tag !== 'col'), /^table$/);
       }
+      // A new rb or rtc also ends an open rtc and everything inside it.
+      if (tag === 'rb' || tag === 'rtc') close(name => name === 'rtc', /^ruby$/);
       if (optional.has(tag)) {
         const [targets, boundary] = optional.get(tag);
         close(name => targets.test(name), boundary);

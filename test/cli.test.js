@@ -34,6 +34,14 @@ test('CLI reports all bad files and line numbers, without terminal control chara
   assert.match(r.stdout,/b\.html[\s\S]*L1.*invalid-content/);
   assert.doesNotMatch(r.stdout + r.stderr, /[\x1b\u202e]/);
 });
+test('CLI accepts a page default between </head> and <body>', t => {
+  const dir = folder(t);
+  fs.writeFileSync(path.join(dir, 'a.html'), '<head><title>T</title></head>\n<meta name=ai-disclosure content=ai-assisted>\n<body><p>x</p>');
+  const r = run(dir);
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.match(r.stdout, /page default: ai-assisted/);
+  assert.match(r.stdout, /L3 <p>: ai-assisted from page/);
+});
 test('CLI distinguishes usage and missing paths from invalid values', t => {
   const dir = folder(t);
   assert.equal(run().status,2);

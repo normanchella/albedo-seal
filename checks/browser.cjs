@@ -98,6 +98,17 @@ async function run() {
   assert.deepEqual(dom,['human-only','ai-assisted','Page','unknown','unknown','ai-autonomous']);
   assert.deepEqual(errors, []);
   console.log('PASS: file badge, live changes, DOM text, slot, shadow root, detached and template');
+  // Only these fixed test fixtures go through Chromium's HTML parser. The
+  // checker itself never sends submitted text to a DOM parser.
+  const fixtures = require('./boundaries.cjs');
+  const observed = await evaluate(inputs => inputs.map(html => {
+    const doc = new DOMParser().parseFromString(html, 'text/html');
+    const target = doc.getElementById('probe');
+    if (!target) throw Error('Missing probe: ' + html);
+    return [AlbedoSeal.page(doc).value, AlbedoSeal.resolve(target).value];
+  }), fixtures.map(f => f.html));
+  fixtures.forEach(({name, page, value}, i) => assert.deepEqual(observed[i], [page, value], name));
+  console.log(`PASS: ${fixtures.length} source boundaries against the Chromium DOM`);
   await open('index.html');
   await evaluate(()=>document.querySelector('#example').click());
   const text = () => evaluate(()=>document.querySelector('#report').innerText);

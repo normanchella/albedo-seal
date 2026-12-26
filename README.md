@@ -77,8 +77,14 @@ Rows cover section landmarks, elements carrying declarations or local fields, an
 
 `node --test` covers the nine numbered examples, including the two illustrative JSON-LD forms that make **no** HTML assertion. The fixtures keep the structure and replace the prose. When `_inputs/w3c-ai-disclosure-cg-report-2026-10-09.md` is present locally the same checks also run against the original fenced examples. The report is not distributed with the code.
 
-Optional: run `node checks/browser.cjs` with Chromium on the path (or set `CHROME` to its executable). This opens the actual files offline, checks the badge and accessibility tree, changes a live DOM, feeds the checker hostile strings and dropped files, checks for injected nodes and new requests, and measures overflow at widths from 320 to 1440 pixels. These are automated checks, not a visual or screen-reader review.
+Optional: run `node checks/browser.cjs` with Chromium on the path (or set `CHROME` to its executable). This opens the actual files offline, checks the badge and accessibility tree, changes a live DOM, feeds the checker hostile strings and dropped files, checks for injected nodes and new requests, and measures overflow at widths from 320 to 1440 pixels. It also checks the expected results in `checks/boundaries.cjs` against Chromium’s own HTML parser. Only those fixed test cases go through that parser, never submitted HTML. These are automated checks, not a visual or screen-reader review.
 
 **Keep for local checks.** The live resolver and the two static tools share the same inheritance rules. A small string reader avoids running or loading untrusted material, at the cost of not being a complete browser HTML parser. It handles ordinary nesting, common omitted end tags, raw text, numeric and common named references, templates and basic declarative shadow roots. Unusual named references, foreign markup, broken nesting and browser error recovery can give different results. It does not run page scripts or inspect other documents. For dynamically changed pages, inspect the live DOM on a trusted page instead.
 
 Files must be UTF-8 and at most 4 MiB. The reader accepts up to 4,194,304 UTF-16 code units, 50,000 elements and 1,024 levels. It refuses larger inputs rather than returning a partial result. Displayed field values are shortened after 240 code units; the API retains the original values. URL checks use a dummy base for relative paths and flag common syntax errors, not the destination, scheme safety or contents. No prompt is fetched.
+
+### Known limits
+
+- In older pages, a script containing `<!--<script>` can make the static reader stop at the wrong `</script>`. It may then report a later disclosure as outside the head.
+- The command skips symbolic links even when the folder you give it is itself a link. If it says “No HTML files found”, try the folder’s real path.
+- Setting `ai-model=""` on a `human-only` section clears an inherited model. The checker still warns that it ignores the metadata there. The clearing works and the warning is not an error.

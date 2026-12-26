@@ -51,7 +51,9 @@
       }
       if (html.startsWith('<!--', i)) {
         i += 4;
-        until('-->');
+        // Abrupt empty endings (<!--> and <!--->) only count here.
+        // Otherwise scan forward to the first --> or --!>, or EOF.
+        if (!take(/-?>/y) && !take(/--!?>/g)) i = html.length;
         continue;
       }
       if (html[i + 1] === '!' || html[i + 1] === '?') {
@@ -93,9 +95,11 @@
     }
   }
 
-  const blocks = words('address article aside blockquote details dialog div dl dt dd fieldset figcaption figure footer form h1 h2 h3 h4 h5 h6 header hgroup hr li main menu nav ol p pre search section table ul');
+  const blocks = words('address article aside blockquote details dialog div dl dt dd fieldset figcaption figure footer form h1 h2 h3 h4 h5 h6 header hgroup hr li listing main menu nav ol p plaintext pre search section table ul xmp');
+  const tableParts = words('caption col colgroup thead tbody tfoot tr td th');
   const optional = new Map([
     ['li', [/^li$/, /^(ol|ul|menu)$/]], ['dt dd', [/^(dt|dd)$/, /^dl$/]],
+    ['rt rp', [/^(rt|rp)$/, /^ruby$/]],
     ['td th', [/^(td|th)$/, /^(tr|table)$/]], ['tr', [/^tr$/, /^table$/]],
     ['thead tbody tfoot', [/^(thead|tbody|tfoot)$/, /^table$/]],
     ['option', [/^option$/, /^(select|datalist)$/]], ['optgroup', [/^optgroup$/, /^select$/]]
@@ -104,7 +108,11 @@
   // Parent links let an early <html> inherit a later declaration in <head>.
   function tree(html) {
     const nodes = [], stack = [];
-    let head = true;
+    let mode = 'head';
+    function startBody() {
+      mode = 'body';
+      if (stack.at(-1)?.tag === 'head') stack.pop();
+    }
     function close(matches, boundary) {
       for (let j = stack.length - 1; j >= 0; j--) {
         const name = stack[j].tag;
@@ -116,24 +124,25 @@
       const top = stack.at(-1);
       const detached = Boolean(top?.detached || (top?.tag === 'template' && !top.shadow));
       if (el.text) {
-        if (top && top.tag !== 'template') top.hasText = true;
-        if (!detached && !rawTags.has(top?.tag)) {
-          head = false;
-          if (top?.tag === 'head') stack.pop();
-        }
+        if (!detached && !rawTags.has(top?.tag)) startBody();
+        if (top && top.tag !== 'template' && top.tag !== 'head') top.hasText = true;
         continue;
       }
       const {tag} = el;
       if (el.closing) {
-        close(name => name === tag);
-        if (!detached && tag === 'head') head = false;
+        // Until body content starts, browsers insert late metadata back
+        // into the head. Keep its parent link for those elements too.
+        if (!detached && tag === 'head' && mode === 'head') mode = 'after-head';
+        else close(name => name === tag);
         continue;
       }
-      if (!detached && head && tag !== 'html' && tag !== 'head' && !headTags.has(tag)) {
-        head = false;
-        if (top?.tag === 'head') stack.pop();
-      }
+      if (!detached && mode !== 'body' && tag !== 'html' && tag !== 'head' &&
+          (!headTags.has(tag) || (mode === 'after-head' && tag === 'noscript'))) startBody();
       if (blocks.has(tag)) close(name => name === 'p', /^(table|td|th|button)$/);
+      // Stop at the nearest table: a nested table may belong to a caption.
+      if (tableParts.has(tag)) {
+        close(name => name === 'caption' || (name === 'colgroup' && tag !== 'col'), /^table$/);
+      }
       if (optional.has(tag)) {
         const [targets, boundary] = optional.get(tag);
         close(name => targets.test(name), boundary);
@@ -149,7 +158,7 @@
         el.shadow = host.hasRoot = true;
       }
       el.inShadow = Boolean(top?.shadow || top?.inShadow);
-      el.inHead = head && !detached;
+      el.inHead = mode !== 'body' && !detached;
       el.meta = !detached && !el.inShadow && tag === 'meta' && core.matches(el);
       if (stack.length >= 1024) throw new RangeError('Nesting depth exceeds 1,024.');
       if (nodes.length >= 50000) throw new RangeError('Element limit exceeded (50,000).');

@@ -2,7 +2,7 @@
 
 **What does this page say about AI in its text?** Albedo Seal reads an author's HTML declarations and shows which one applies to each section. It cannot detect AI, verify a claim, identify a reviewer or establish legal compliance. The seal is a label, not a certificate.
 
-An Eterna Artisan Tool. The code and interface text were written by Kazane, an AI agent using OpenAI Codex, to Norm's direction. Local prototype only. [MIT licence](LICENSE).
+An Eterna Artisan Tool. The code and interface text were written by Kazane, an AI agent using OpenAI Codex, to Norm's direction. Version 0, an early release. [MIT licence](LICENSE).
 
 ## Try it
 
@@ -79,7 +79,7 @@ Rows cover section landmarks, elements carrying declarations or local fields, an
 
 Optional: run `node checks/browser.cjs` with Chromium on the path (or set `CHROME` to its executable). This opens the actual files offline, checks the badge and accessibility tree, changes a live DOM, feeds the checker hostile strings and dropped files, checks for injected nodes and new requests, and measures overflow at widths from 320 to 1440 pixels. It also checks the expected results in `checks/boundaries.cjs` against Chromium’s own HTML parser. Only those fixed test cases go through that parser, never submitted HTML. These are automated checks, not a visual or screen-reader review.
 
-**Keep for local checks.** The live resolver and the two static tools share the same inheritance rules. A small string reader avoids running or loading untrusted material, at the cost of not being a complete browser HTML parser. It handles ordinary nesting, common omitted end tags, raw text, numeric and common named references, templates and basic declarative shadow roots. Unusual named references, foreign markup, broken nesting and browser error recovery can give different results. It does not run page scripts or inspect other documents. For dynamically changed pages, inspect the live DOM on a trusted page instead.
+The live resolver and the two static tools share the same inheritance rules. A small string reader avoids running or loading untrusted material, at the cost of not being a complete browser HTML parser. It handles ordinary nesting, common omitted end tags, raw text, numeric and common named references, templates and basic declarative shadow roots. Unusual named references, foreign markup, broken nesting and browser error recovery can give different results. It does not run page scripts or inspect other documents. For dynamically changed pages, inspect the live DOM on a trusted page instead.
 
 Files must be UTF-8 and at most 4 MiB. The reader accepts up to 4,194,304 UTF-16 code units, 50,000 elements and 1,024 levels. It refuses larger inputs rather than returning a partial result. Displayed field values are shortened after 240 code units; the API retains the original values. URL checks use a dummy base for relative paths and flag common syntax errors, not the destination, scheme safety or contents. No prompt is fetched.
 

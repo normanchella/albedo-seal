@@ -9,7 +9,7 @@ const root = path.resolve(__dirname, '..');
 const temp = fs.mkdtempSync(path.join(root, '.chrome-'));
 const url = name => pathToFileURL(path.join(root, name)).href;
 const chrome = spawn(process.env.CHROME || 'chromium', [
-  '--headless','--disable-background-networking','--disable-sync','--disable-gpu',
+  '--headless','--use-mock-keychain','--disable-background-networking','--disable-sync','--disable-gpu',
   '--no-first-run','--no-default-browser-check','--disable-dev-shm-usage',
   '--host-resolver-rules=MAP * ~NOTFOUND','--remote-debugging-pipe',`--user-data-dir=${temp}/profile`,
   ...(process.getuid?.() === 0 ? ['--no-sandbox'] : []), 'about:blank'
@@ -60,11 +60,11 @@ async function run() {
   await send('Network.emulateNetworkConditions',{offline:true,latency:0,downloadThroughput:-1,uploadThroughput:-1});
   await open('badge.html');
   const badge = () => evaluate(()=>document.querySelector('[role=status]')?.innerText || '');
-  assert.match(await badge(), /Page default.*AI.*without human review/i);
+  assert.match(await badge(), /Page default.*AI involved, with human review/i);
   const {nodes} = await send('Accessibility.getFullAXTree');
   const live = nodes.find(node => node.role.value === 'status' && !node.ignored);
   assert.ok(live?.properties.some(p=>p.name==='live' && p.value.value==='polite'));
-  assert.ok(nodes.some(node=>node.role.value==='StaticText' && /without human review/i.test(node.name.value)));
+  assert.ok(nodes.some(node=>node.role.value==='StaticText' && /with human review/i.test(node.name.value)));
   await evaluate(()=>document.querySelector('meta[name="ai-disclosure"]').content='AI-Assisted');
   assert.match(await badge(), /human review/i);
   assert.doesNotMatch(await badge(), /without/i);
